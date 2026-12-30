@@ -906,7 +906,8 @@ html.de-stop{overflow:hidden}
 #de-share #de-status:empty{display:none}
 #de-share .de-buttons{gap:7px;flex-wrap:wrap}
 #de-share .de-buttons button{flex:auto}
-#de-share button.de-edit{padding:0;background:none;text-decoration:underline;text-underline-offset:4px;font-size:14px}
+#de-share button.de-edit{width:100%;font-size:15px;color:#98122a;background:#ffe4eb;border:1px solid #edbac6}
+#de-share button.de-edit:hover{background:#ffd6e1}
 #de-share.de-big .de-form,#de-share.de-big #de-enlarge span{display:none}
 #de-share.de-big .de-cols{grid-template-columns:1fr}
 #de-share.de-big #de-enlarge{width:min(100%,55dvh);transform:none}
@@ -2619,7 +2620,7 @@ module.exports = {
   q.modules.forEach((row,r)=>row.forEach((on,k)=>{if(on)rect(l+k*u,top+r*u,u,u,'#381323')}));
   text(caption,1211,42,'#421820',false,860);text('@UdovichenkoDaria',1313,51,'#aa1633',true);
  }
- let draft='',editMode=false;
+ let draft='',editMode=false,studioPick=null;
  function close(keepRoute=false){
   if(share.open)share.close();
   document.documentElement.classList.remove('de-stop');
@@ -2628,12 +2629,12 @@ module.exports = {
  function openShare(mode){
   editMode=mode==='studio';
   const qs=s=>share.querySelector(s);
-  share.innerHTML='<div class="de-mhead"><h2 id="de-modal-title">'+(editMode?'Подборка для компании':'Поделиться работами')+'</h2><button type="button" aria-label="Закрыть" id="de-close">'+ico('close')+'</button></div><div class="de-cols"><div class="de-cardbox"><button type="button" id="de-enlarge" aria-label="Увеличить визитку"><canvas id="de-art"></canvas><span>'+ico('open')+'</span></button></div><div class="de-form"><label>Что откроется по QR-коду<select id="de-where"><option value="all">Всё резюме</option>'+dirs.map((v,i)=>'<option value="'+i+'">'+v[4]+'</option>').join('')+'<option value="source">Исходное портфолио</option><option value="contact">Контакт в телефоне</option></select></label><label id="de-namebox">Компания для обращения<input id="de-name" maxlength="46" placeholder="Например, Лепесток"></label>'+(!site?'<label>Адрес резюме после публикации<input id="de-url" type="url" autocomplete="off" placeholder="https://…"></label>':'')+'<p id="de-caption"></p><div class="de-buttons">'+btn('preview','Открыть подборку')+btn('copy','Копировать ссылку')+btn('png','Сохранить PNG','de-red','save')+btn('native','Поделиться','','share')+btn('vcf','Сохранить контакт')+'</div><small id="de-status" role="status"></small><input id="de-fallback" readonly aria-label="Ссылка для копирования" hidden>'+(editMode?'<small>Название компании входит в ссылку и доступно каждому, кто её откроет.</small>':!site?btn('edit','Создать ссылку для компании','de-edit'):'')+'</div></div>';
+  share.innerHTML='<div class="de-mhead"><h2 id="de-modal-title">'+(editMode?'Подборка для компании':'Поделиться работами')+'</h2><button type="button" aria-label="Закрыть" id="de-close">'+ico('close')+'</button></div><div class="de-cols"><div class="de-cardbox"><button type="button" id="de-enlarge" aria-label="Увеличить визитку"><canvas id="de-art"></canvas><span>'+ico('open')+'</span></button></div><div class="de-form"><label>Что откроется по QR-коду<select id="de-where"><option value="all">Всё резюме</option>'+dirs.map((v,i)=>'<option value="'+i+'">'+v[4]+'</option>').join('')+'<option value="source">Исходное портфолио</option><option value="contact">Контакт в телефоне</option></select></label>'+(editMode?'':btn('edit','Создать QR для компании','de-edit'))+'<label id="de-namebox">Компания для обращения<input id="de-name" maxlength="46" placeholder="Например, Лепесток"></label>'+(!site?'<label>Адрес резюме после публикации<input id="de-url" type="url" autocomplete="off" placeholder="https://…"></label>':'')+'<p id="de-caption"></p><div class="de-buttons">'+btn('preview','Открыть подборку')+btn('copy','Копировать ссылку')+btn('png','Сохранить PNG','de-red','save')+btn('native','Поделиться','','share')+btn('vcf','Сохранить контакт')+'</div><small id="de-status" role="status"></small><input id="de-fallback" readonly aria-label="Ссылка для копирования" hidden>'+(editMode?'<small>Название компании входит в ссылку и доступно каждому, кто её откроет.</small>':'')+'</div></div>';
   if(!share.open)share.showModal();
   share.classList.remove('de-big');document.documentElement.classList.add('de-stop');share.scrollTop=0;
   id('close').onclick=close;
   const sel=id('where'),name=id('name'),art=id('art'),field=id('url'),msg=id('status'),button=k=>qs('[data-de="'+k+'"]');
-  sel.value=editMode||mode==='send'?String(selected):base()?'all':'source';
+  sel.value=editMode?String(studioPick??selected):mode==='send'?String(selected):base()?'all':'source';
   name.value=editMode?draft:company;
   if(field)field.value=address;
   const note=text=>msg.textContent=text;
@@ -2642,7 +2643,7 @@ module.exports = {
    const value=sel.value,idx=Number(value),personal=Number.isInteger(idx);
    id('namebox').hidden=!editMode||!personal;
    button('preview').hidden=!personal;
-   if(editMode)draft=clean(name.value);
+   if(editMode){draft=clean(name.value);if(personal)studioPick=idx}
    const org=personal?(editMode?draft:company):'';
    dest=personal?slug(idx,org):'';
    const hasAddress=base();
@@ -2670,7 +2671,10 @@ module.exports = {
    const zoom=share.classList.toggle('de-big');share.scrollTop=0;
    id('enlarge').setAttribute('aria-label',zoom?'Уменьшить визитку':'Увеличить визитку');
   };
-  if(button('edit'))button('edit').onclick=()=>{location.hash='studio'};
+  if(button('edit'))button('edit').onclick=()=>{
+   studioPick=/^[0-3]$/.test(sel.value)?Number(sel.value):selected;
+   location.hash='studio';
+  };
   async function copy(){
    if(!url)return;
    try{await navigator.clipboard.writeText(url);note('Ссылка скопирована.')}
@@ -2737,7 +2741,7 @@ module.exports = {
   requestAnimationFrame(()=>scroll(main,true));
  }
  window.addEventListener('hashchange',route);
- if(!site)header.querySelector('button').title='QR-визитка и ссылки для компаний';
+ header.querySelector('button').title='QR-визитка и ссылки для компаний';
  route();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
