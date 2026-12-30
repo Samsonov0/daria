@@ -2620,7 +2620,7 @@ module.exports = {
   q.modules.forEach((row,r)=>row.forEach((on,k)=>{if(on)rect(l+k*u,top+r*u,u,u,'#381323')}));
   text(caption,1211,42,'#421820',false,860);text('@UdovichenkoDaria',1313,51,'#aa1633',true);
  }
- let draft='',editMode=false,studioPick=null;
+ let draft='',editMode=false,studioPick=null,homeMessage='',showWelcome=true;
  function close(keepRoute=false){
   if(share.open)share.close();
   document.documentElement.classList.remove('de-stop');
@@ -2629,23 +2629,26 @@ module.exports = {
  function openShare(mode){
   editMode=mode==='studio';
   const qs=s=>share.querySelector(s);
-  share.innerHTML='<div class="de-mhead"><h2 id="de-modal-title">'+(editMode?'Подборка для компании':'Поделиться работами')+'</h2><button type="button" aria-label="Закрыть" id="de-close">'+ico('close')+'</button></div><div class="de-cols"><div class="de-cardbox"><button type="button" id="de-enlarge" aria-label="Увеличить визитку"><canvas id="de-art"></canvas><span>'+ico('open')+'</span></button></div><div class="de-form"><label>Что откроется по QR-коду<select id="de-where"><option value="all">Всё резюме</option>'+dirs.map((v,i)=>'<option value="'+i+'">'+v[4]+'</option>').join('')+'<option value="source">Исходное портфолио</option><option value="contact">Контакт в телефоне</option></select></label>'+(editMode?'':btn('edit','Создать QR для компании','de-edit'))+'<label id="de-namebox">Компания для обращения<input id="de-name" maxlength="46" placeholder="Например, Лепесток"></label>'+(!site?'<label>Адрес резюме после публикации<input id="de-url" type="url" autocomplete="off" placeholder="https://…"></label>':'')+'<p id="de-caption"></p><div class="de-buttons">'+btn('preview','Открыть подборку')+btn('copy','Копировать ссылку')+btn('png','Сохранить PNG','de-red','save')+btn('native','Поделиться','','share')+btn('vcf','Сохранить контакт')+'</div><small id="de-status" role="status"></small><input id="de-fallback" readonly aria-label="Ссылка для копирования" hidden>'+(editMode?'<small>Название компании входит в ссылку и доступно каждому, кто её откроет.</small>':'')+'</div></div>';
+  share.innerHTML='<div class="de-mhead"><h2 id="de-modal-title">'+(editMode?'Подборка для компании':'Поделиться работами')+'</h2><button type="button" aria-label="Закрыть" id="de-close">'+ico('close')+'</button></div><div class="de-cols"><div class="de-cardbox"><button type="button" id="de-enlarge" aria-label="Увеличить визитку"><canvas id="de-art"></canvas><span>'+ico('open')+'</span></button></div><div class="de-form"><label>Что откроется по QR-коду<select id="de-where"><option value="all">Всё резюме</option>'+(editMode?'<option value="home-company">Главная страница для компании</option>':'')+dirs.map((v,i)=>'<option value="'+i+'">'+v[4]+'</option>').join('')+'<option value="source">Исходное портфолио</option><option value="contact">Контакт в телефоне</option></select></label>'+(editMode?'':btn('edit','Создать QR для компании','de-edit'))+'<label id="de-namebox">Компания для обращения<input id="de-name" maxlength="46" placeholder="Например, Лепесток"></label><div id="de-home-settings" hidden><label>Персональное сообщение · до 100 знаков<textarea style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d5bdc1;border-radius:12px;background:#fff;color:#421820;font:inherit" id="de-message" maxlength="100" rows="3" placeholder="Например, буду рада обсудить сотрудничество."></textarea></label><label style="display:flex;align-items:center;gap:10px"><input style="width:20px;height:20px;flex:none" type="checkbox" id="de-welcome" checked>Показать приветствие при открытии</label></div>'+(!site?'<label>Адрес резюме после публикации<input id="de-url" type="url" autocomplete="off" placeholder="https://…"></label>':'')+'<p id="de-caption"></p><div class="de-buttons">'+btn('preview','Открыть подборку')+btn('copy','Копировать ссылку')+btn('png','Сохранить PNG','de-red','save')+btn('native','Поделиться','','share')+btn('vcf','Сохранить контакт')+'</div><small id="de-status" role="status"></small><input id="de-fallback" readonly aria-label="Ссылка для копирования" hidden>'+(editMode?'<small>Название компании и сообщение могут входить в ссылку. Не указывайте конфиденциальные данные.</small>':'')+'</div></div>';
   if(!share.open)share.showModal();
   share.classList.remove('de-big');document.documentElement.classList.add('de-stop');share.scrollTop=0;
   id('close').onclick=close;
   const sel=id('where'),name=id('name'),art=id('art'),field=id('url'),msg=id('status'),button=k=>qs('[data-de="'+k+'"]');
   sel.value=editMode?String(studioPick??selected):mode==='send'?String(selected):base()?'all':'source';
-  name.value=editMode?draft:company;
+  name.value=editMode?draft:company;id('message').value=homeMessage;id('welcome').checked=showWelcome;
   if(field)field.value=address;
   const note=text=>msg.textContent=text;
   let dest='',url='',payload='';
   function update(){
-   const value=sel.value,idx=Number(value),personal=Number.isInteger(idx);
-   id('namebox').hidden=!editMode||!personal;
-   button('preview').hidden=!personal;
-   if(editMode){draft=clean(name.value);if(personal)studioPick=idx}
-   const org=personal?(editMode?draft:company):'';
-   dest=personal?slug(idx,org):'';
+   const value=sel.value,idx=Number(value),personal=Number.isInteger(idx),home=value==='home-company'||(editMode&&value==='all');
+   id('namebox').hidden=!editMode||!(personal||home);
+   id('home-settings').hidden=!home;
+   button('preview').hidden=!(personal||home);
+   if(editMode){draft=clean(name.value);homeMessage=clean(id('message').value);showWelcome=id('welcome').checked;studioPick=home?'home-company':personal?idx:studioPick}
+   const org=personal||home?(editMode?draft:company):'';
+   const token=home?btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(['home','welcome',org,homeMessage])))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''):'';
+   dest=home?(showWelcome?'#welcome/'+token:''):personal?slug(idx,org):'';
+   button('preview').textContent=home?'Открыть главную':'Открыть подборку';
    const hasAddress=base();
    url=value==='contact'?'':value==='source'?source:hasAddress?hasAddress+dest:'';
    const valid=!!url||value==='contact';
@@ -2662,17 +2665,17 @@ module.exports = {
    art.hidden=false;
    button('preview').onclick=()=>{
     close(true);
-    if(location.hash===dest)route();else location.hash=dest;
+    if(!dest){resetRoute();window.scrollTo(0,0)}else if(location.hash===dest)route();else location.hash=dest;
    };
   }
-  sel.onchange=name.oninput=update;
+  sel.onchange=name.oninput=id('message').oninput=id('welcome').onchange=update;
   if(field)field.oninput=()=>{address=field.value.trim();try{sessionStorage.setItem('dashfolio-address',address)}catch(e){}update()};
   id('enlarge').onclick=()=>{
    const zoom=share.classList.toggle('de-big');share.scrollTop=0;
    id('enlarge').setAttribute('aria-label',zoom?'Уменьшить визитку':'Увеличить визитку');
   };
   if(button('edit'))button('edit').onclick=()=>{
-   studioPick=/^[0-3]$/.test(sel.value)?Number(sel.value):selected;
+   studioPick=sel.value==='all'?'home-company':/^[0-3]$/.test(sel.value)?Number(sel.value):selected;
    location.hash='studio';
   };
   async function copy(){
@@ -2745,6 +2748,48 @@ module.exports = {
  route();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
+</script>
+
+<style>
+#qr-welcome{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(460px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:26px;padding:32px;background:#fffaf6;color:#421820;font:16px/1.5 system-ui,sans-serif;box-shadow:0 24px 100px #0003;text-align:left;letter-spacing:normal}
+#qr-welcome::backdrop{background:#12121970;backdrop-filter:blur(7px)}
+#qr-welcome[open]{animation:qr-welcome-enter .35s cubic-bezier(.2,.8,.2,1)}
+#qr-welcome h2{font:700 clamp(24px,5vw,34px)/1.13 system-ui,sans-serif;margin:12px 0;color:#421820;letter-spacing:-.04em}
+#qr-welcome p{font:inherit;margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;color:#421820}
+#qr-welcome small{font:600 13px/1.4 system-ui,sans-serif;color:#a91438}
+#qr-welcome .qr-welcome-actions{display:grid;gap:8px;margin-top:24px}
+#qr-welcome button{font:600 15px/1.3 system-ui,sans-serif;min-height:48px;width:100%;border:0;border-radius:14px;padding:12px 18px;background:#a91438;color:white;cursor:pointer}
+#qr-welcome button+button{background:#ffe4eb;color:#421820}
+#qr-welcome button:focus-visible{outline:2px solid #a91438;outline-offset:3px}
+#qr-welcome [hidden],#ix-home-toggle[hidden],#ix-pick-box[hidden],#de-home-settings[hidden],#de-namebox[hidden]{display:none!important}
+@keyframes qr-welcome-enter{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#qr-welcome[open]{animation:none}}
+</style>
+<script>
+(()=> {
+ function show(){
+  if(!location.hash.startsWith('#welcome/'))return;
+  let data;
+  try{
+   const token=location.hash.slice(9);
+   if(token.length>900||!/^[\w-]+$/.test(token))return;
+   data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+   if(!Array.isArray(data)||data[0]!=='home'||data[1]!=='welcome'||typeof data[2]!=='string'||typeof data[3]!=='string'||data[2].length>48||data[3].length>100)return;
+  }catch(e){return}
+  if(document.getElementById('qr-welcome'))return;
+  const dialog=document.createElement('dialog');dialog.id='qr-welcome';dialog.setAttribute('aria-labelledby','qr-welcome-title');
+  dialog.innerHTML='<small>Личное приглашение · Дарья Удовиченко</small><h2 id="qr-welcome-title"></h2><p></p><div class="qr-welcome-actions"><button type="button" autofocus>Познакомиться</button><button type="button">Пропустить приветствие</button></div>';
+  dialog.querySelector('h2').textContent=data[2]?'Здравствуйте, команда «'+data[2]+'»!':'Здравствуйте!';
+  dialog.querySelector('p').textContent=data[3]||'Приглашаю познакомиться с моим опытом и работами.';
+  document.body.append(dialog);
+  const close=()=>{dialog.close();dialog.remove();if(location.hash.startsWith('#welcome/'))history.replaceState(null,'',location.pathname+location.search+'');};
+  dialog.querySelectorAll('button').forEach(b=>b.onclick=close);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();close()});
+  requestAnimationFrame(()=>{window.scrollTo(0,0);if(dialog.isConnected&&!dialog.open)dialog.showModal()});
+ }
+ window.addEventListener('hashchange',show);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show);else show();
 })();
 </script>
 </body></html>
