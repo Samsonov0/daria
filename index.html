@@ -584,7 +584,7 @@
    <p>Ищу постоянную работу на полную ставку. Готова работать в офисе, удалённо или в гибридном формате. График 5/2 или 2/2.</p>
    <div class="du-row"><a class="du-btn" href="https://t.me/UdovichenkoDaria?text=%D0%94%D0%B0%D1%80%D1%8C%D1%8F%2C%20%D0%B7%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9F%D0%BE%D1%81%D0%BC%D0%BE%D1%82%D1%80%D0%B5%D0%BB%D0%B8%20%D0%B2%D0%B0%D1%88%D0%B5%20%D1%80%D0%B5%D0%B7%D1%8E%D0%BC%D0%B5%20%D0%B8%20%D1%85%D0%BE%D1%82%D0%B8%D0%BC%20%D0%BF%D1%80%D0%B8%D0%B3%D0%BB%D0%B0%D1%81%D0%B8%D1%82%D1%8C%20%D0%B2%D0%B0%D1%81%20%D0%BD%D0%B0%20%D1%81%D0%BE%D0%B1%D0%B5%D1%81%D0%B5%D0%B4%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5.%20%D0%A3%D0%B4%D0%BE%D0%B1%D0%BD%D0%BE%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%B2%D0%B0%D0%BA%D0%B0%D0%BD%D1%81%D0%B8%D1%8E%3F" target="_blank" rel="noopener">Написать в Telegram <svg class="du-up" aria-hidden="true"><use href="#du-arr"/></svg></a><a class="du-text" href="tel:+79521179137">+7 952 117-91-37</a></div>
    <div class="du-links"><a href="mailto:unanata078@gmail.com">unanata078@gmail.com</a><a href="mailto:Dachulkin.u@yandex.ru">Dachulkin.u@yandex.ru</a><a href="https://daria-udovichenko.tilda.ws/portfolio" target="_blank" rel="noopener">Полное портфолио <svg class="du-up" aria-hidden="true"><use href="#du-arr"/></svg></a><a href="#du-top">Наверх ↑</a></div>
-   <p class="du-print">@UdovichenkoDaria · daria-udovichenko.tilda.ws/portfolio</p>
+   <div class="sitelegal"><a class="doclink" href="legal.html#owner" target="_blank" rel="noopener noreferrer">Документы и контакты</a><a class="doclink" href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Политика обработки данных</a></div><p class="du-print">@UdovichenkoDaria · daria-udovichenko.tilda.ws/portfolio</p>
   </div>
  </footer>
  <dialog id="du-light" aria-label="Просмотр работ">
@@ -2631,7 +2631,7 @@ document.addEventListener('resume-request-qr',e=>{if(e.detail&&document.getEleme
  function openShare(mode){
   editMode=mode==='studio';
   const qs=s=>share.querySelector(s);
-  share.innerHTML='<div class="de-mhead"><h2 id="de-modal-title">'+(editMode?'Подборка для компании':'Поделиться работами')+'</h2><button type="button" aria-label="Закрыть" id="de-close">'+ico('close')+'</button></div><div class="de-cols"><div class="de-cardbox"><button type="button" id="de-enlarge" aria-label="Увеличить визитку"><canvas id="de-art"></canvas><span>'+ico('open')+'</span></button></div><div class="de-form"><label>Что откроется по QR-коду<select id="de-where"><option value="all">Всё резюме</option>'+(editMode?'<option value="home-company">Главная страница для компании</option>':'')+dirs.map((v,i)=>'<option value="'+i+'">'+v[4]+'</option>').join('')+'<option value="source">Исходное портфолио</option><option value="contact">Контакт в телефоне</option></select></label>'+(editMode?'':btn('edit','Создать QR для компании','de-edit'))+'<label id="de-namebox">Компания для обращения<input id="de-name" maxlength="46" placeholder="Например, Лепесток"></label><div id="de-home-settings" hidden><label>Персональное сообщение · до 100 знаков<textarea style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d5bdc1;border-radius:12px;background:#fff;color:#421820;font:inherit" id="de-message" maxlength="100" rows="3" placeholder="Например, буду рада обсудить сотрудничество."></textarea></label><label style="display:flex;align-items:center;gap:10px"><input style="width:20px;height:20px;flex:none" type="checkbox" id="de-welcome" checked>Показать приветствие при открытии</label></div>'+(!site?'<label>Адрес резюме после публикации<input id="de-url" type="url" autocomplete="off" placeholder="https://…"></label>':'')+'<p id="de-caption"></p><div class="de-buttons">'+btn('preview','Открыть подборку')+btn('copy','Копировать ссылку')+btn('png','Сохранить PNG','de-red','save')+btn('native','Поделиться','','share')+btn('vcf','Сохранить контакт')+'</div><small id="de-status" role="status"></small><input id="de-fallback" readonly aria-label="Ссылка для копирования" hidden>'+(editMode?'<small>Название компании и сообщение могут входить в ссылку. Не указывайте конфиденциальные данные.</small>':'')+'</div></div>';
+  share.innerHTML='<div class="de-mhead"><h2 id="de-modal-title">'+(editMode?'Подборка для компании':'Поделиться работами')+'</h2><button type="button" aria-label="Закрыть" id="de-close">'+ico('close')+'</button></div><div class="de-cols"><div class="de-cardbox"><button type="button" id="de-enlarge" aria-label="Увеличить визитку"><canvas id="de-art"></canvas><span>'+ico('open')+'</span></button></div><div class="de-form"><label>Что откроется по QR-коду<select id="de-where"><option value="all">Всё резюме</option>'+(editMode?'<option value="home-company">Главная страница для компании</option>':'')+dirs.map((v,i)=>'<option value="'+i+'">'+v[4]+'</option>').join('')+'<option value="source">Исходное портфолио</option><option value="contact">Контакт в телефоне</option></select></label>'+(editMode?'':btn('edit','Создать QR для компании','de-edit'))+'<label id="de-namebox">Компания для обращения<input id="de-name" maxlength="46" placeholder="Например, Лепесток"></label><div id="de-home-settings" hidden><label>Персональное сообщение · до 100 знаков<textarea style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d5bdc1;border-radius:12px;background:#fff;color:#421820;font:inherit" id="de-message" maxlength="100" rows="3" placeholder="Например, буду рада обсудить сотрудничество."></textarea></label><label style="display:flex;align-items:center;gap:10px"><input style="width:20px;height:20px;flex:none" type="checkbox" id="de-welcome" checked>Показать приветствие при открытии</label></div>'+(!site?'<label>Адрес резюме после публикации<input id="de-url" type="url" autocomplete="off" placeholder="https://…"></label>':'')+'<p id="de-caption"></p><div class="de-buttons">'+btn('preview','Открыть подборку')+btn('copy','Копировать ссылку')+btn('png','Сохранить PNG','de-red','save')+btn('native','Поделиться','','share')+btn('vcf','Сохранить контакт')+'</div><small id="de-status" role="status"></small><small><a class="doclink" href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Политика обработки данных</a></small><input id="de-fallback" readonly aria-label="Ссылка для копирования" hidden>'+(editMode?'<small>Название компании и сообщение могут входить в ссылку. Не указывайте конфиденциальные данные.</small>':'')+'</div></div>';
   if(!share.open)share.showModal();
   share.classList.remove('de-big');document.documentElement.classList.add('de-stop');share.scrollTop=0;
   id('close').onclick=close;
@@ -3103,6 +3103,31 @@ html:has(#rd dialog[open]){overflow:hidden}
  #rd .refGrid{margin-top:16px}
  #rd .refControls .primary{padding-inline:10px;font-size:14px}
 }
+@media print{.sitelegal,.doclink,[data-metrics-prompt]{display:none!important}}
+#rd .doclink,.sitelegal a,a.doclink{color:inherit;text-decoration:underline!important;text-decoration-thickness:1px!important;text-underline-offset:3px;font-size:13px;font-weight:500;line-height:1.5}
+#rd .doclink{display:inline;min-height:0;border-radius:0;color:var(--a);padding:0}
+#rd .datahint{color:var(--muted);font-size:13px;line-height:1.5}
+#rd [data-pane=info] .datahint{margin:12px 0}
+#rd .paperlinks,.sitelegal{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 20px;padding:22px 18px;font:14px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+#rd>.paperlinks{padding-bottom:80px}
+#rd .end{padding-bottom:56px}
+#rd .content>.paperlinks{border-top:1px solid var(--line);padding-block:14px}
+#is-hub .sitelegal,#iscv .sitelegal,#is-plus .sitelegal{color:#35537e}
+#dashfolio .sitelegal{justify-content:flex-start;padding:21px 0 0}
+#iscv .sitelegal{justify-content:flex-start;padding:16px 0 0}
+#rd [data-metrics-prompt]{display:flex;align-items:center;gap:12px;margin:12px;padding:16px 18px;font-size:13px;line-height:1.45;color:var(--ink);background:var(--bg);border-radius:18px;border:1px solid var(--line)}
+#rd>[data-metrics-prompt]{position:fixed;z-index:999997;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(720px,calc(100% - 24px));max-height:46dvh;overflow:auto;box-shadow:0 10px 42px #121c3d26;margin:0}
+#rd:has(dialog[open])>[data-metrics-prompt]{display:none}
+#rd:has(.dock.mini)>[data-metrics-prompt]{bottom:72px}
+#rd [data-metrics-prompt] div+div{display:flex;gap:8px}
+#rd [data-permit]{background:var(--tint);color:var(--a);min-height:42px}
+#rd [data-permit]:hover{background:var(--a);color:var(--bg)}
+@media(max-width:680px){
+ #rd [data-metrics-prompt]{display:block;padding:13px 15px}
+ #rd [data-metrics-prompt] div+div{margin-top:10px}
+ #rd [data-permit]{flex:1;padding-inline:5px}
+ #rd .paperlinks,.sitelegal{gap:8px 14px}
+}
 </style>
 <template id="rd-template">
 <div id="rd" class="daria" lang="ru">
@@ -3119,7 +3144,10 @@ html:has(#rd dialog[open]){overflow:hidden}
   <button class="refLink" data-view="invite">Пригласить друга · 500 ₽</button>
   <button class="textLink" data-share>Поделиться примером</button><small role="status" id="rd-shared"></small></div>
  </section>
- <dialog aria-labelledby="rd-title">
+<div class="paperlinks"><a class="doclink" href="legal.html#owner" target="_blank" rel="noopener noreferrer">Документы и контакты</a><a class="doclink" href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Политика обработки данных</a><a class="doclink" href="legal.html#analytics" target="_blank" rel="noopener noreferrer">Настройки статистики</a></div><aside data-metrics-prompt hidden aria-label="Статистика демоверсии">
+ <div><strong>Разрешить статистику?</strong> В Google Формы будут отправляться действия, источник перехода и название сайта. Содержимое полей не передаётся. <a class="doclink" href="legal.html#analytics" target="_blank" rel="noopener noreferrer">Текст согласия</a></div>
+ <div><button type="button" data-permit="no">Отказаться</button><button type="button" data-permit="yes">Разрешить</button></div>
+</aside> <dialog aria-labelledby="rd-title">
   <header><h2 id="rd-title">Сайт-резюме</h2><strong data-price>2 490 ₽</strong>
    <button id="rd-close" aria-label="Закрыть" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </header>
@@ -3142,6 +3170,7 @@ html:has(#rd dialog[open]){overflow:hidden}
      <p class="hint">Меняйте оформление и сравнивайте сайт с обычным резюме.</p>
     </div>
     <div class="fields">
+     <div class="datahint">Примерка работает в браузере. При открытии Telegram текст заявки передаётся этому сервису в ссылке. <a class="doclink" href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Политика обработки данных</a></div>
      <label>Имя и фамилия<input id="rd-name" maxlength="60" placeholder="Например, Саша Орлова" autocomplete="off"></label>
      <label>Профессия<input id="rd-role" maxlength="70" placeholder="Например, архитектор" autocomplete="off"></label>
      <fieldset><legend>Оформление</legend><div class="choices"></div></fieldset>
@@ -3155,12 +3184,14 @@ html:has(#rd dialog[open]){overflow:hidden}
    <section data-pane="info" hidden>
     <h3>Что входит в стоимость</h3>
     <p>За <b data-price>2 490 ₽</b> я подготовлю текст по вашим материалам, оформлю сайт и опубликую его. Вы получите ссылку и исходный код. Можно выбрать любые функции из обоих примеров без доплаты.</p>
+    <div class="datahint">Исполнитель — Илья Самсонов, самозанятый. <a class="doclink" href="legal.html#terms" target="_blank" rel="noopener noreferrer">Условия заказа, чек и возврат</a></div>
     <dl class="terms">
      <dt>Срок и оплата</dt><dd>Срок зависит от загрузки. Согласуем дату в Telegram до оплаты. Начинаю работу после предоплаты 100%.</dd>
      <dt>Первые 3 дня</dt><dd>С момента показа первого варианта в течение трёх дней вы можете запросить до 5 правок без доплаты. С шестой правки — 500 ₽ за каждую.</dd>
      <dt>После 3 дней</dt><dd>Каждая правка стоит 500 ₽, даже если вы использовали не все пять.</dd>
      <dt>Большие изменения</dt><dd>Масштабная переработка стоит как новый сайт — 2 490 ₽. Объём и стоимость согласуем заранее.</dd>
     </dl>
+    <div class="datahint">Исправление недостатков работы не расходует пять включённых правок.</div>
     <button class="refLink" data-view="invite">500 ₽ вам и скидка 500 ₽ другу ↗</button>
     <div class="inclusions">
      <article><b>Резюме и портфолио</b><p>Разные версии под вакансии, фотогалереи и интерактивные кейсы. Каждым направлением можно поделиться отдельно.</p></article>
@@ -3178,7 +3209,7 @@ html:has(#rd dialog[open]){overflow:hidden}
    <section data-pane="qr" hidden>
     <div class="qrWrap"><canvas width="1080" height="1350" aria-label="Предпросмотр QR-визитки"></canvas><img id="rd-result" hidden alt="Готовая QR-визитка"></div>
     <div class="fields">
-     <h3>Ваша QR-визитка</h3><p>Соберите визитку бесплатно. Код откроет ваш Telegram, почту или сайт.</p>
+     <h3>Ваша QR-визитка</h3><p>Соберите визитку бесплатно. Код откроет ваш Telegram, почту или сайт.</p><div class="datahint">Визитка создаётся в браузере. Указанные контакты увидит каждый, кому вы её передадите. <a class="doclink" href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Политика обработки данных</a></div>
      <label>Имя и фамилия<input id="rd-qname" maxlength="60" autocomplete="off" placeholder="Ваше имя"></label>
      <label>Профессия<input id="rd-qrole" maxlength="70" autocomplete="off" placeholder="Чем вы занимаетесь"></label>
      <label>Куда ведёт QR-код<input id="rd-contact" maxlength="180" autocomplete="off" autocapitalize="off" placeholder="@username, email или https://…" spellcheck="false"></label>
@@ -3201,7 +3232,7 @@ html:has(#rd dialog[open]){overflow:hidden}
        <li>После оплаты заказа Илья проверит код и переведёт вам 500 ₽. Детали выплаты обсудите в Telegram.</li>
       </ol>
      </article>
-     <div class="refControls"><label>Ваш код приглашения<input id="rd-own" readonly></label>
+     <div class="refControls"><div class="datahint"><a class="doclink" href="legal.html#invite" target="_blank" rel="noopener noreferrer">Правила рекомендаций</a> · <a class="doclink" href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Политика обработки данных</a></div><label>Ваш код приглашения<input id="rd-own" readonly></label>
       <a class="primary" id="rd-register" target="_blank" rel="noopener noreferrer">Отправить код в Telegram ↗</a>
       <label>Ссылка для друга<input id="rd-invite" readonly></label>
       <button id="rd-copyref">Скопировать ссылку</button>
@@ -3210,12 +3241,15 @@ html:has(#rd dialog[open]){overflow:hidden}
     </div>
    </section>
    <section data-pane="stats" hidden><h3>События на этом устройстве</h3><p>Только этот браузер. Переход в Telegram не означает отправку сообщения.</p><div id="rd-counts"></div></section>
-  </div>
+  <div class="paperlinks"><a class="doclink" href="legal.html#owner" target="_blank" rel="noopener noreferrer">Документы и контакты</a><a class="doclink" href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Политика обработки данных</a><a class="doclink" href="legal.html#analytics" target="_blank" rel="noopener noreferrer">Настройки статистики</a></div><aside data-metrics-prompt hidden aria-label="Статистика демоверсии">
+ <div><strong>Разрешить статистику?</strong> В Google Формы будут отправляться действия, источник перехода и название сайта. Содержимое полей не передаётся. <a class="doclink" href="legal.html#analytics" target="_blank" rel="noopener noreferrer">Текст согласия</a></div>
+ <div><button type="button" data-permit="no">Отказаться</button><button type="button" data-permit="yes">Разрешить</button></div>
+</aside></div>
   <footer>
    <button type="button" class="policy" data-view="info">Предоплата 100% · 5 правок за 3 дня с показа · Условия ↗</button>
    <div class="send"><button class="textLink" id="rd-copy">Скопировать заявку</button>
     <a class="primary" id="rd-tg" target="_blank" rel="noopener noreferrer">Открыть Telegram <span>↗</span></a></div>
-   <small id="rd-status" role="status">В Telegram откроется черновик для @samsonov_ilya.</small>
+   <small id="rd-status" role="status">При открытии Telegram получит текст черновика для @samsonov_ilya.</small>
    <button class="primary next" data-view="make" hidden>Примерить дизайн <span>→</span></button>
   </footer>
  </dialog>
@@ -3241,6 +3275,48 @@ function ownCode(){
  return value;
 }
 const eventURL='https://docs.google.com/forms/d/e/1FAIpQLSdbdQHqEa8N3ECManOCUhqrBnLL3At3Q__HhVJio8yuv80h-A/formResponse';
+function analyticsPreference(onchange){
+ const key='rd-metrics-20261230',age=180*86400000;
+ let temporary;
+ function current(){
+  if(temporary)return temporary;
+  try{
+   const item=JSON.parse(localStorage.getItem(key));
+   if(item && ['yes','no'].includes(item.choice)&&item.at<=Date.now()&&Date.now()-item.at<age)return item.choice;
+  }catch{}
+  return '';
+ }
+ function refreshChoice(){
+  const choice=current();
+  if(choice!=='yes'){
+   try{localStorage.removeItem('resume-demo-events-v1')}catch{}
+  }
+  document.querySelectorAll('[data-metrics-prompt]').forEach(n=>n.hidden=!!choice);
+  document.querySelectorAll('[data-consent-state]').forEach(n=>n.textContent=(choice==='yes'?'Статистика включена.':choice==='no'?'Статистика отключена.':'Выбор не сделан. Статистика отключена.')+(temporary?' Настройка действует до закрытия страницы.':''));
+  document.querySelectorAll('[data-permit]').forEach(n=>{
+   n.setAttribute('aria-pressed',String(n.dataset.permit===choice));
+   n.onclick=()=>{
+    const old=current(),next=n.dataset.permit;
+    try{localStorage.setItem(key,JSON.stringify({choice:next,at:Date.now()}));temporary=''}catch{temporary=next}
+    refreshChoice();
+    if(next!==old&&onchange)onchange(next)
+   }
+  });
+ }
+ window.addEventListener('storage',e=>{if(!e.key||e.key===key)refreshChoice()});
+ window.addEventListener('pageshow',refreshChoice);
+ refreshChoice();
+ return current;
+}
+
+let preference=()=>'',reported=false;
+function beginMetrics(){
+ if(reported||!root||root.hidden||location.hash==='#demo/stats'||preference()!=='yes')return;
+ reported=true;
+ if(totals()[site+'_visit'])track('returning');
+ track('visit');
+ if(ref)track('ref_visit')
+}
 function report(event,source){
  if(location.hostname!=='samsonov0.github.io'||!root||root.hidden||location.hash==='#demo/stats')return;
  const body=new URLSearchParams({'entry.464816307':event,'entry.1079024579':site,'entry.1544511996':source});
@@ -3251,7 +3327,8 @@ function totals(){
  try{return JSON.parse(localStorage.getItem('resume-demo-events-v1'))||{}}catch{return {}}
 }
 function track(event){
- if(!(event in triggers))return;
+ if(!(event in triggers)||preference()!=='yes'||!root||root.hidden||location.hash==='#demo/stats')return;
+ if(!reported&&entered)beginMetrics();
  const source=ref?'referral':new URLSearchParams(location.search).get('utm_source')==='threads'||/^https?:\/\/(?:www\.)?threads\.(net|com)\//i.test(document.referrer)?'threads':'direct';
  const all=totals(),key=site+'_'+event;
  all[key]=(Number(all[key])||0)+1;
@@ -3268,6 +3345,11 @@ function boot(){
  root=document.querySelector('#rd');
  const $=q=>root.querySelector(q), list=q=>Array.from(root.querySelectorAll(q));
  dialog=$('dialog');
+ preference=analyticsPreference(next=>{
+  if(next==='yes')beginMetrics();
+  else reported=false;
+  if(dialog.open&&location.hash==='#demo/stats')stats();
+ });
  const dock=$('.dock'),content=$('.content'),status=$('#rd-status'),initial=status.textContent;
  const name=$('#rd-name'),role=$('#rd-role'),qName=$('#rd-qname'),qRole=$('#rd-qrole'),contact=$('#rd-contact'),note=$('textarea');
  const cover=$('.cover'), art=$('.poster'), previewName=$('.name'),previewRole=$('.role');
@@ -3472,10 +3554,10 @@ function sync(){
  }
  if(inDemo){
   root.hidden=false;refresh();
-  if(ref&&ref!==previousRef)track('ref_visit');
+  if(reported&&ref&&ref!==previousRef)track('ref_visit');
  }
  if(inDemo&&!entered&&sub!=='stats'){
-  entered=true;if(totals()[site+'_visit'])track('returning');track('visit');
+  entered=true;beginMetrics();
  }
  if(inDemo&&sub&&sub!=='r')change(sub);
  else if(dialog.open)dialog.close();
