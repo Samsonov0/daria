@@ -458,6 +458,177 @@
 #dashfolio .du-cover:before,#dashfolio .du-cover:after{display:none}
 }
 </style>
+<style>#dv-prompt{position:fixed;bottom:12px;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:7000;display:flex;align-items:center;gap:12px 20px;width:min(760px,calc(100% - 24px));box-sizing:border-box;padding:14px 18px;font:14px/1.4 Arial,sans-serif;color:#451c26;background:#fff9f5;border:1px solid #e6b2be;border-radius:20px;box-shadow:0 6px 26px #42151f24}
+#dv-prompt[hidden]{display:none}
+#dv-prompt a{color:#99162f;text-decoration:underline}
+#dv-prompt div{display:flex;gap:8px;flex-shrink:0}
+#dv-prompt button{color:#8e1529;background:#ffe4eb;font:600 14px Arial,sans-serif;padding:0 16px;min-height:44px;border:0;border-radius:30px;cursor:pointer}
+#dv-prompt button+button{background:#a31330;color:white}
+#dv-prompt button:hover{filter:brightness(.94)}
+#de-share .dv-code{padding:10px 12px;color:#68182e;background:#ffedf1;border-radius:12px;font:14px/1.45 Arial,sans-serif;margin:12px 0}
+#de-share .dv-code output{font:600 14px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+#de-share .dv-code summary{font:inherit;text-decoration:underline;cursor:pointer;margin-top:5px}
+#de-share .dv-code label{margin:8px 0 2px}
+#de-share .de-form{min-width:0}
+@media(max-width:680px){#dv-prompt{flex-direction:column;align-items:stretch;padding:12px 14px;gap:9px}#dv-prompt button{flex:1;padding:0 8px}}
+@media print{#dv-prompt{display:none!important}}
+</style><aside hidden id="dv-prompt" aria-label="Статистика портфолио"><span>Разрешить отправку просмотров, нажатий и кода ссылки в Google Таблицу? <a href="legal.html#analytics" target="_blank" rel="noopener noreferrer">Подробнее</a></span><div><button type="button" data-cv-choice="no">Отказаться</button><button type="button" data-cv-choice="yes">Разрешить</button></div></aside>
+<script>
+function dariaPreference(onchange){
+ const key='daria-cv-choice-v1',age=180*86400000;
+ let temporary;
+ function current(){
+  if(temporary)return temporary;
+  try{
+   const item=JSON.parse(localStorage.getItem(key));
+   if(item && ['yes','no'].includes(item.choice)&&item.at<=Date.now()&&Date.now()-item.at<age)return item.choice;
+  }catch{}
+  return '';
+ }
+ function refreshChoice(){
+  const choice=current();
+
+  document.querySelectorAll('[data-cv-prompt]').forEach(n=>n.hidden=!!choice);
+  document.querySelectorAll('[data-cv-state]').forEach(n=>n.textContent=(choice==='yes'?'Статистика включена.':choice==='no'?'Статистика отключена.':'Выбор не сделан. Статистика отключена.')+(temporary?' Настройка действует до закрытия страницы.':''));
+  document.querySelectorAll('[data-cv-choice]').forEach(n=>{
+   n.setAttribute('aria-pressed',String(n.dataset.cvChoice===choice));
+   n.onclick=()=>{
+    const old=current(),next=n.dataset.cvChoice;
+    try{localStorage.setItem(key,JSON.stringify({choice:next,at:Date.now()}));temporary=''}catch{temporary=next}
+    refreshChoice();
+    if(next!==old&&onchange)onchange(next)
+   }
+  });
+ }
+ window.addEventListener('storage',e=>{if(!e.key||e.key===key)refreshChoice()});
+ window.addEventListener('pageshow',refreshChoice);
+ refreshChoice();
+ return current;
+}
+const duStats=(()=>{
+const roles=new Map([['smm','SMM'],['ads','Реклама'],['design','Дизайн'],['shoot','Съёмки']]);
+const jobs=new Map(Object.entries({case0:'Баден',case1:'PROсвет',case2:'Hilton Garden Inn',case3:'Балтик Медиа',case4:'Бистро',case5:'Упаковка',design0:'a-planta',design1:'Modern Bloom',design2:'Balenciaga',flowers:'Пятница для себя',work:'Фотогалерея',dino:'DinoPizza',talk:'О себе',film:'ШУМ'}));
+const sites=['https://udovichenkodaria.github.io/','https://samsonov0.github.io/daria/'];
+const siteFor=u=>u.origin+u.pathname.replace(/\/index\.html$/i,'/');
+function key(h){
+ try{
+  const [,r,n]=h.match(/^#dasha\/(smm|ads|design|shoot)(?:\/([^/]*))?$/)||[];
+  if(r){
+   const org=decodeURIComponent(n||'').trim();
+   if(org.length>46)return '';
+   return 'dasha/'+r+(org?'/'+encodeURIComponent(org):'');
+  }
+  if(!/^#welcome\/[\w-]{1,900}$/.test(h))return '';
+  const token=h.slice(9);
+  const x=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+  if(Array.isArray(x)&&x[0]==='home'&&x[1]==='welcome'&&typeof x[2]==='string'&&typeof x[3]==='string'&&x[2].length<=48&&x[3].length<=100)return 'welcome/'+token;
+ }catch{}
+ return '';
+}
+async function code(k){
+ if(!k)return 'Общая';
+ try{
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('daria|'+k));
+  return 'D'+Array.from(new Uint8Array(digest).slice(0,6),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+ }catch{return 'Без кода'}
+}
+async function display(el,url){
+ const mark=Symbol();el._pending=mark;
+ let result='—';
+ if(url)try{
+  const u=new URL(url),k=key(u.hash);
+  result=sites.includes(siteFor(u))&&(!u.hash||k||u.hash==='#home')?await code(k):'Нужна ссылка на портфолио Дарьи';
+ }catch{result='Проверьте адрес ссылки'}
+ if(mark===el._pending)el.textContent=result;
+}
+const params=new URLSearchParams(location.search),utm=(params.get('utm_source')||'').toLowerCase(),qa=utm==='qa';
+const sources=new Map(Object.entries({hh:'hh.ru','hh.ru':'hh.ru',threads:'Threads',telegram:'Telegram',tg:'Telegram',vk:'VK',qr:'QR',email:'Почта',superjob:'SuperJob',habr:'Хабр',avito:'Авито',rabota:'Работа.ру',geekjob:'GeekJob'}));
+const source=qa?'Тест':sources.get(utm)||(utm?'Другой':/^https?:\/\/(www\.)?threads\.(com|net)\//i.test(document.referrer)?'Threads':'Без метки');
+const banner=document.getElementById('dv-prompt');
+let choice,preview=false,context='',page='Главная',genre='Все',job='—',prior='',entered=false;
+const demo=()=>/^#demo(?:\/|$)/.test(location.hash);
+const endpoint='https://docs.google.com/forms/d/e/1FAIpQLSdbdQHqEa8N3ECManOCUhqrBnLL3At3Q__HhVJio8yuv80h-A/formResponse';
+async function emit(action,section=page,work=job,direction=genre){
+ if(!choice||choice()!=='yes'||demo()||preview||section==='Редактор'||!sites.includes(siteFor(location)))return;
+ const id=await code(context);
+ if(choice()!=='yes')return;
+ const event=['du2',id,direction,work,section,source,action].join('|');
+ const body=new URLSearchParams({'entry.464816307':'__other_option__','entry.464816307.other_option_response':event,'entry.1079024579':'daria','entry.1544511996':source==='Threads'?'threads':'direct'});
+ try{await fetch(endpoint,{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,body})}catch{}
+}
+function view(section,work='—'){
+ page=section;job=work;emit('Просмотр');
+}
+function navigate(){
+ const h=location.hash,k=key(h);
+ if(h==='#studio'||demo()){preview=false;context='';entered=false;genre='Все'}
+ if(k){if(context!==k)entered=false;context=k;genre=roles.get(k.split('/')[1])||'Все'}
+ page=h==='#studio'?'Редактор':k.startsWith('welcome/')?'Приветствие':k?'Подборка':h==='#card'?'Визитка':h==='#editor'?'Мини-игра':'Главная';
+ job='—';sync();
+}
+function sync(){
+ const off=preview||demo()||page==='Редактор';
+ banner.hidden=!!choice()||off;
+ if(choice()!=='yes'||off){prior='';entered=false;return}
+ const next=location.hash||'#home';
+ if(next===prior)return;
+ prior=next;
+ if(!entered){entered=true;emit('Вход')}
+ emit('Просмотр');
+}
+function pick(r){
+ genre=roles.get(r)||'Все';view('Подборка');
+}
+function openWork(k){
+ if(jobs.has(k))view('Кейс',jobs.get(k));
+}
+const events=new Map(Object.entries({share:'Открыть визитку',send:'Поделиться',copy:'Копировать ссылку',png:'Скачать PNG',native:'Поделиться',vcf:'Сохранить контакт',edit:'Открыть редактор',next:'Далее',again:'Ещё раз',proof:'Показать пример',return:'Вернуться'}));
+const buttons=new Map(Object.entries({print:'Печать',back:'Назад',forward:'Вперёд',left:'Назад',right:'Вперёд',enlarge:'Увеличить',flip:'Перевернуть',showdesign:'Открыть макет',close:'Закрыть фото',prev:'Предыдущее фото',next:'Следующее фото'}));
+function click(e){
+ if(!e.isTrusted||e.type==='auxclick'&&e.button!==1)return;
+ const el=e.target.closest('button,a,summary');
+ if(!el||el.closest('#dv-prompt,#rd')||location.hash==='#studio')return;
+ const a=el.dataset.de||'',href=el.getAttribute('href')||'';
+ const index=q=>Array.from(document.querySelectorAll(q+' button')).indexOf(el);
+ if(href.startsWith('https://t.me/'))return emit(el.matches('#de-action a,.du-btn,.de-end + .de-action a')?'Пригласить':'Telegram');
+ if(href.startsWith('tel:'))return emit('Звонок');
+ if(href.startsWith('mailto:'))return emit('Почта');
+ if(href.startsWith('legal.html'))return emit('Документы');
+ if(el.matches('.qw-go,.qw-close'))return emit(el.matches('.qw-go')?'Познакомиться':'Пропустить');
+ if(href==='#de-curated'||a==='return'&&!el.textContent.includes('игре'))return pick(document.getElementById('de-curated').dataset.genre);
+ if(href==='#du-exp'||href==='#du-contacts'||href==='#du-talk')return view(href==='#du-exp'?'Опыт':href==='#du-talk'?'О себе':'Контакты');
+ if(a.startsWith('work-')||a.startsWith('pick')||a==='proof')return;
+ if(el.closest('.du-switch'))return openWork('case'+index('.du-switch'));
+ if(el.closest('.du-select'))return openWork('design'+index('.du-select'));
+ if(el.closest('.du-options,.du-days')){
+  const w=el.closest('.du-days')?'Пятница для себя':'DinoPizza';
+  if(page!=='Кейс'||job!==w)view('Кейс',w);
+  return emit(w==='DinoPizza'?'Выбор в меню':'Выбор дня');
+ }
+ if(el.closest('.du-questions'))return emit('Выбрать вопрос','О себе','—');
+ if(el.closest('#de-quiz'))return emit(events.get(a)||'Выбрать ответ','Мини-игра','—');
+ if(el.closest('#du-exp')&&el.matches('summary'))return emit('Опыт работы','Опыт','—');
+ if(el.closest('#de-share'))return emit(events.get(a)||(el.id==='de-enlarge'?'Увеличить QR':'Закрыть QR'),'Визитка','—');
+ if(el.closest('#du-work,#du-light')||el.matches('.du-printpic'))return emit(buttons.get(el.dataset.act)||'Посмотреть фото','Галерея','Фотогалерея');
+ if(href.includes('tilda.ws'))return emit(href.includes('rec6836122401')?'Открыть ролик':'Оригинал работы');
+ if(a==='send'||a==='share')return emit(events.get(a),'Визитка','—');
+ emit(buttons.get(el.dataset.act)||events.get(a)||(href?'Ссылка':'Кнопка'));
+}
+function start(){
+ if(qa){
+  let test='';choice=()=>test;
+  banner.querySelectorAll('button').forEach(b=>b.onclick=()=>{test=b.dataset.cvChoice;sync()});
+ }else choice=dariaPreference(sync);
+ window.addEventListener('hashchange',navigate);
+ for(const type of ['pageshow','storage'])window.addEventListener(type,sync);
+ for(const type of ['click','auxclick'])document.addEventListener(type,click,true);
+ document.addEventListener('change',e=>{if(e.isTrusted&&e.target.id==='de-where'&&location.hash!=='#studio')emit('Назначение QR','Визитка','—')},true);
+ navigate();
+}
+document.addEventListener('DOMContentLoaded',start);
+return {display,pick,openWork,navigate,preview(){preview=true;sync()}};
+})();
+</script>
 <div id="dashfolio" lang="ru">
  <svg class="du-icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="du-arr" viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -609,7 +780,7 @@
    <p>Ищу постоянную работу на полную ставку. Готова работать в офисе, удалённо или в гибридном формате. График 5/2 или 2/2.</p>
    <div class="du-row"><a class="du-btn" href="https://t.me/UdovichenkoDaria?text=%D0%94%D0%B0%D1%80%D1%8C%D1%8F%2C%20%D0%B7%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9F%D0%BE%D1%81%D0%BC%D0%BE%D1%82%D1%80%D0%B5%D0%BB%D0%B8%20%D0%B2%D0%B0%D1%88%D0%B5%20%D1%80%D0%B5%D0%B7%D1%8E%D0%BC%D0%B5%20%D0%B8%20%D1%85%D0%BE%D1%82%D0%B8%D0%BC%20%D0%BF%D1%80%D0%B8%D0%B3%D0%BB%D0%B0%D1%81%D0%B8%D1%82%D1%8C%20%D0%B2%D0%B0%D1%81%20%D0%BD%D0%B0%20%D1%81%D0%BE%D0%B1%D0%B5%D1%81%D0%B5%D0%B4%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5.%20%D0%A3%D0%B4%D0%BE%D0%B1%D0%BD%D0%BE%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%B2%D0%B0%D0%BA%D0%B0%D0%BD%D1%81%D0%B8%D1%8E%3F" target="_blank" rel="noopener">Написать в Telegram <svg class="du-up" aria-hidden="true"><use href="#du-arr"/></svg></a><a class="du-text" href="tel:+79521179137">+7 952 117-91-37</a></div>
    <div class="du-links"><a href="mailto:unanata078@gmail.com">unanata078@gmail.com</a><a href="mailto:Dachulkin.u@yandex.ru">Dachulkin.u@yandex.ru</a><a href="https://daria-udovichenko.tilda.ws/portfolio" target="_blank" rel="noopener">Полное портфолио <svg class="du-up" aria-hidden="true"><use href="#du-arr"/></svg></a><a href="#du-top">Наверх ↑</a></div>
-   <div class="sitelegal"><a class="doclink" href="legal.html#owner" target="_blank" rel="noopener noreferrer">Документы и контакты</a><a class="doclink" href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Политика обработки данных</a></div><p class="du-print">@UdovichenkoDaria · daria-udovichenko.tilda.ws/portfolio</p>
+   <div class="sitelegal"><a class="doclink" href="legal.html#owner" target="_blank" rel="noopener noreferrer">Документы и контакты</a><a class="doclink" href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Политика обработки данных</a><a class="doclink" href="legal.html#analytics" target="_blank" rel="noopener noreferrer">Настройки статистики</a></div><p class="du-print">@UdovichenkoDaria · daria-udovichenko.tilda.ws/portfolio</p>
   </div>
  </footer>
  <dialog id="du-light" aria-label="Просмотр работ">
@@ -1080,7 +1251,7 @@ function mount(){
  hero.firstChild.nodeValue='Работы ';
  hero.href='#de-curated';
  [hero,$('nav a[href="#du-work"]')].forEach(a=>{a.href='#de-curated';a.onclick=e=>{e.preventDefault();e.stopPropagation();scroll(main)}});
- const resetRoute=()=>{try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}};
+ const resetRoute=()=>{try{history.replaceState(null,'',location.href.split('#')[0]);duStats.navigate()}catch(e){}};
  const slug=(i,n)=>'#dasha/'+dirs[i][0]+(n?'/'+encodeURIComponent(n):'');
  function render(i,animate=true){
   const delta=i>=selected?1:-1;selected=i;
@@ -1106,6 +1277,7 @@ function mount(){
  render(0,false);
  const ret=document.createElement('div');ret.className='de-ret';ret.innerHTML=btn('return','К подборке','','back');
  function work(to){
+  duStats.openWork(to);
   let target=$('#du-'+to);
   if(to.startsWith('case')){target=$('#du-cases');all('.du-switch button')[+to.slice(-1)].click()}
   if(to.startsWith('design')){target=$('#du-design');all('.du-select button')[+to.slice(-1)].click()}
@@ -2668,7 +2840,7 @@ document.addEventListener('resume-request-qr',e=>{if(e.detail&&document.getEleme
  function openShare(mode){
   editMode=mode==='studio';
   const qs=s=>share.querySelector(s);
-  share.innerHTML='<div class="de-mhead"><h2 id="de-modal-title">'+(editMode?'Подборка для компании':'Поделиться работами')+'</h2><button type="button" aria-label="Закрыть" id="de-close">'+ico('close')+'</button></div><div class="de-cols"><div class="de-cardbox"><button type="button" id="de-enlarge" aria-label="Увеличить визитку"><canvas id="de-art"></canvas><span>'+ico('open')+'</span></button></div><div class="de-form"><label>Что откроется по QR-коду<select id="de-where"><option value="all">Всё резюме</option>'+(editMode?'<option value="home-company">Главная страница для компании</option>':'')+dirs.map((v,i)=>'<option value="'+i+'">'+v[4]+'</option>').join('')+'<option value="source">Исходное портфолио</option><option value="contact">Контакт в телефоне</option></select></label>'+(editMode?'':btn('edit','Создать QR для компании','de-edit'))+'<label id="de-namebox">Компания для обращения<input id="de-name" maxlength="46" placeholder="Например, Лепесток"></label><div id="de-home-settings" hidden><label>Персональное сообщение · до 100 знаков<textarea style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d5bdc1;border-radius:12px;background:#fff;color:#421820;font:inherit" id="de-message" maxlength="100" rows="3" placeholder="Например, буду рада обсудить сотрудничество."></textarea></label><label style="display:flex;align-items:center;gap:10px"><input style="width:20px;height:20px;flex:none" type="checkbox" id="de-welcome" checked>Показать приветствие при открытии</label></div>'+(!site?'<label>Адрес резюме после публикации<input id="de-url" type="url" autocomplete="off" placeholder="https://…"></label>':'')+'<p id="de-caption"></p><div class="de-buttons">'+btn('preview','Открыть подборку')+btn('copy','Копировать ссылку')+btn('png','Сохранить PNG','de-red','save')+btn('native','Поделиться','','share')+btn('vcf','Сохранить контакт')+'</div><small id="de-status" role="status"></small><small><a class="doclink" href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Политика обработки данных</a></small><input id="de-fallback" readonly aria-label="Ссылка для копирования" hidden>'+(editMode?'<small>Название компании и сообщение могут входить в ссылку. Не указывайте конфиденциальные данные.</small>':'')+'</div></div>';
+  share.innerHTML='<div class="de-mhead"><h2 id="de-modal-title">'+(editMode?'Подборка для компании':'Поделиться работами')+'</h2><button type="button" aria-label="Закрыть" id="de-close">'+ico('close')+'</button></div><div class="de-cols"><div class="de-cardbox"><button type="button" id="de-enlarge" aria-label="Увеличить визитку"><canvas id="de-art"></canvas><span>'+ico('open')+'</span></button></div><div class="de-form"><label>Что откроется по QR-коду<select id="de-where"><option value="all">Всё резюме</option>'+(editMode?'<option value="home-company">Главная страница для компании</option>':'')+dirs.map((v,i)=>'<option value="'+i+'">'+v[4]+'</option>').join('')+'<option value="source">Исходное портфолио</option><option value="contact">Контакт в телефоне</option></select></label>'+(editMode?'':btn('edit','Создать QR для компании','de-edit'))+'<label id="de-namebox">Компания для обращения<input id="de-name" maxlength="46" placeholder="Например, Лепесток"></label><div id="de-home-settings" hidden><label>Персональное сообщение · до 100 знаков<textarea style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #d5bdc1;border-radius:12px;background:#fff;color:#421820;font:inherit" id="de-message" maxlength="100" rows="3" placeholder="Например, буду рада обсудить сотрудничество."></textarea></label><label style="display:flex;align-items:center;gap:10px"><input style="width:20px;height:20px;flex:none" type="checkbox" id="de-welcome" checked>Показать приветствие при открытии</label></div>'+(!site?'<label>Адрес резюме после публикации<input id="de-url" type="url" autocomplete="off" placeholder="https://…"></label>':'')+'<p id="de-caption"></p>'+(editMode?'<div class="dv-code">Код в статистике · <output id="de-code" aria-live="polite"></output><details><summary>Найти код ранее отправленной ссылки</summary><label>Ссылка на портфолио<input id="de-lookup" type="url" autocomplete="off" placeholder="https://…" maxlength="1500"></label><output id="de-found" aria-live="polite"></output></details></div>':'')+'<div class="de-buttons">'+btn('preview','Открыть подборку')+btn('copy','Копировать ссылку')+btn('png','Сохранить PNG','de-red','save')+btn('native','Поделиться','','share')+btn('vcf','Сохранить контакт')+'</div><small id="de-status" role="status"></small><small><a class="doclink" href="legal.html#privacy" target="_blank" rel="noopener noreferrer">Политика обработки данных</a></small><input id="de-fallback" readonly aria-label="Ссылка для копирования" hidden>'+(editMode?'<small>Название компании и сообщение могут входить в ссылку. Не указывайте конфиденциальные данные.</small>':'')+'</div></div>';
   if(!share.open)share.showModal();
   share.classList.remove('de-big');document.documentElement.classList.add('de-stop');share.scrollTop=0;
   id('close').onclick=close;
@@ -2676,6 +2848,7 @@ document.addEventListener('resume-request-qr',e=>{if(e.detail&&document.getEleme
   sel.value=editMode?String(studioPick??selected):mode==='send'?String(selected):base()?'all':'source';
   name.value=editMode?draft:company;id('message').value=homeMessage;id('welcome').checked=showWelcome;
   if(field)field.value=address;
+  if(editMode)id('lookup').oninput=()=>duStats.display(id('found'),id('lookup').value.trim());
   const note=text=>msg.textContent=text;
   let dest='',url='',payload='';
   function update(){
@@ -2691,6 +2864,7 @@ document.addEventListener('resume-request-qr',e=>{if(e.detail&&document.getEleme
    const hasAddress=base();
    url=value==='contact'?'':value==='source'?source:hasAddress?hasAddress+dest:'';
    const valid=!!url||value==='contact';
+   if(editMode)duStats.display(id('code'),value==='source'?'':url);
    payload=url||vcard;
    button('copy').hidden=value==='contact';button('copy').disabled=!url;
    button('native').disabled=button('png').disabled=!valid;
@@ -2703,6 +2877,7 @@ document.addEventListener('resume-request-qr',e=>{if(e.detail&&document.getEleme
    catch(e){button('png').disabled=button('native').disabled=true;art.hidden=true;note('Не удалось создать QR-код. Проверьте адрес.');return}
    art.hidden=false;
    button('preview').onclick=()=>{
+    if(editMode)duStats.preview();
     close(true);
     if(!dest){resetRoute();window.scrollTo(0,0)}else if(location.hash===dest)route();else location.hash=dest;
    };
@@ -2744,7 +2919,7 @@ document.addEventListener('resume-request-qr',e=>{if(e.detail&&document.getEleme
  $('.de-pictures').addEventListener('pointerup',e=>{if(!start)return;const x=e.clientX-start[0],y=e.clientY-start[1];start=null;if(Math.abs(x)>32&&Math.abs(x)>Math.abs(y)*1.5)choose((selected+(x>0?3:1))%4)});
  $('.de-pictures').addEventListener('pointercancel',()=>start=null);
  function choose(n){
-  render(n);if(location.hash.startsWith('#dasha/'))try{history.replaceState(null,'',slug(n,company))}catch(e){}
+  render(n);duStats.pick(dirs[n][0]);if(location.hash.startsWith('#dasha/'))try{history.replaceState(null,'',slug(n,company))}catch(e){}
  }
  let fromQuiz=false,returnSelection=0;
  function backTo(){
@@ -2892,7 +3067,7 @@ html:has(#qr-welcome[open]){overflow:hidden}
   }
   dialog.querySelector('p').textContent=data[3].trim()||"Здесь я рассказываю о своём опыте и показываю примеры работ.";
   document.body.append(dialog);
-  const close=()=>{dialog.close();dialog.remove();if(location.hash.startsWith('#welcome/'))history.replaceState(null,'',location.pathname+location.search+'');};
+  const close=()=>{dialog.close();dialog.remove();if(location.hash.startsWith('#welcome/'))history.replaceState(null,'',location.pathname+location.search+'');duStats.navigate();};
   dialog.querySelectorAll('button').forEach(b=>b.onclick=close);
   dialog.addEventListener('click',e=>{
    if(e.target!==dialog)return;
